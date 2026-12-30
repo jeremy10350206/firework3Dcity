@@ -1,3 +1,4 @@
+import {createTowerEffects} from './tower-effects.js';
 import {fx} from './audio.js';
 // Software-rendered 3D city: the same real-time camera and world-space particle controls.
 const $=s=>document.querySelector(s), canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});$('#scene').append(canvas);
@@ -41,31 +42,23 @@ function drawFace(pts,building,face,depth){let b=building,tower=b.tower;const co
 }
 function drawBuilding(b){let x=b.x,z=b.z,y=b.y,h=b.h,w=b.w/2,d=b.d/2,wt=b.topW/2,dt=b.topD/2;let p=[project(x-w,y,z-d),project(x+w,y,z-d),project(x+w,y,z+d),project(x-w,y,z+d),project(x-wt,y+h,z-dt),project(x+wt,y+h,z-dt),project(x+wt,y+h,z+dt),project(x-wt,y+h,z+dt)];if(p.some(x=>!x))return;if(p.every(q=>q[0]<-10||q[0]>W+10||q[1]<-10||q[1]>H+10))return;let visible=[];if(cam.z<z-d)visible.push(0);if(cam.x>x+w)visible.push(1);if(cam.z>z+d)visible.push(2);if(cam.x<x-w)visible.push(3);if(!visible.length)visible=[0,1,2,3];for(let f of visible)drawFace([p[f],p[(f+1)%4],p[4+(f+1)%4],p[4+f]],b,f,p[f][2]);if(cam.y>y+h){poly([p[4],p[5],p[6],p[7]],b.tower?'#31505b':'#252d38','#62717e44',.8);if(b.tower&&h===4){ctx.save();ctx.shadowColor='#97ddff';ctx.shadowBlur=7;for(let i=4;i<8;i++)line(p[i],p[4+(i-3)%4],'#c8f4ff',1.2);ctx.restore()}}}
 const colors={gold:['#ffcc71','#ffe3b9','#ffb948'],pink:['#ff6aa5','#ff9bc7','#ffd5e9'],blue:['#62aaff','#9bcbff','#d9e7ff'],green:['#56f3ae','#a4ffc7','#d5ffe7'],white:['#fff1d6','#ffffff','#cceaff'],mixed:['#ffce7b','#ff67b2','#72b8ff','#6cefb7','#cc99ff']};
-let particles=[],rockets=[],type='chrysanthemum',pal='gold',power=.75,auto=true,timer=.8,showTimer=0;function spark(x,y,z,vx,vy,vz,col,life,trail=.15,size=2,grav=11,drag=.97){if(particles.length<12000)particles.push({x,y,z,vx,vy,vz,col,life,max:life,trail,size,grav,drag})}
+let particles=[],rockets=[],type='chrysanthemum',pal='gold',power=.75,auto=true,timer=5,showTimer=0;function spark(x,y,z,vx,vy,vz,col,life,trail=.15,size=2,grav=11,drag=.97){if(particles.length<12000)particles.push({x,y,z,vx,vy,vz,col,life,max:life,trail,size,grav,drag})}
 function burst(x,y,z,t=type,p=pal,pow=power){fx.burst(x,y,z,pow);let n=100+pow*130,v=75+pow*65;
  for(let i=0;i<n;i++){let a=i*2.399963,yy=1-2*(i+.5)/n,r=Math.sqrt(1-yy*yy),vx=Math.cos(a)*r,vy=yy,vz=Math.sin(a)*r;if(t==='ring'){a=i/n*TAU;vx=Math.cos(a);vy=Math.sin(a)*.9;vz=Math.sin(a)*.3}let speed=v*range(.72,1.08)*(t==='willow'?.8:1);spark(x,y,z,vx*speed,vy*speed,vz*speed,pick(colors[p]),range(2,3.6)*(t==='willow'?1.32:1),t==='willow'?.24:t==='glitter'?.08:.14,range(1.1,2.4),t==='willow'?20:10);}
 }
 function launch(t=type,p=pal,pow=power){let a=range(0,TAU),r=range(155,410);rockets.push({x:Math.cos(a)*r,z:Math.sin(a)*r,y:8,h:range(370,620),t:0,d:range(1,1.7),kind:t,pal:p,pow})}
-function towerShow(p=pal,pow=power){
- for(let wave=0;wave<3;wave++)for(let s=0;s<8;s++){
-  let level=wave===1?7-s:s;
-  setTimeout(()=>{fx.spray(0,124+level*39,0,pow);for(let side=0;side<4;side++){let a=side*PI/2,r=30-level*.25;
-    for(let k=0;k<35;k++){let q=a+range(-.29,.29),elev=range(-.10,.56),v=range(112,210)*(.63+pow*.58);
-      spark(Math.cos(a)*r+range(-1,1),124+level*39,Math.sin(a)*r+range(-1,1),Math.cos(q)*Math.cos(elev)*v,Math.sin(elev)*v,Math.sin(q)*Math.cos(elev)*v,pick(colors[p]),range(1.4,2.7),.22,range(1.5,2.6),34,.991)}
-    spark(Math.cos(a)*r,124+level*39,Math.sin(a)*r,0,0,0,'#fff1d2',.20,.05,10,0);
-  }},wave*850+s*75)
- }setTimeout(()=>burst(0,535,0,'chrysanthemum',p,pow),2500)
-}
-function shoot(){launch();if(power>.6)launch();toast('煙火已發射')};
-$('#launch').onclick=shoot;$('#towerFire').onclick=()=>{towerShow();toast('101 四面多層噴射煙火秀')};$('#finale').onclick=()=>{for(let i=0;i<21;i++)setTimeout(()=>{launch(pick(['ring','willow','chrysanthemum','glitter']),pick(Object.keys(colors)),1);if(i%10===0)towerShow('gold',1)},i*225);toast('盛大終章 · 煙火齊放')};
+const towerEffects=createTowerEffects({fx,colors,random:rand,spawn:(x,y,z,vx,vy,vz,c,l,o)=>spark(x,y,z,vx,vy,vz,c,l,o.trail,o.size,o.gravity,o.drag)});
+function towerShow(p=pal,pow=power){towerEffects.show(p,pow,type);timer=Math.max(timer,4.8);}
+function shoot(){towerEffects.single(pal,power,type);toast('101 單層向外發射')};
+$('#launch').onclick=shoot;$('#towerFire').onclick=()=>{towerShow();toast('101 八層向外煙火秀')};$('#finale').onclick=()=>{towerEffects.finale();timer=Math.max(timer,10);setTimeout(()=>launch('chrysanthemum','gold',1),6750);toast('盛大終章 · 101 向外齊放')};
 $('#autoplay').onclick=()=>{auto=!auto;$('#autoplay').classList.toggle('on',auto);$('#autoplay').setAttribute('aria-checked',auto);$('#showStatus').textContent=auto?'自動演出':'手動模式'};
 document.querySelectorAll('[data-type]').forEach(el=>el.onclick=()=>{type=el.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('selected',el===x))});document.querySelectorAll('[data-palette]').forEach(el=>el.onclick=()=>{pal=el.dataset.palette;document.querySelectorAll('[data-palette]').forEach(x=>x.classList.toggle('selected',el===x))});$('#power').oninput=e=>{power=+e.target.value/100;$('#powerValue').textContent=e.target.value+'%'};
 function hide(){let v=$('#experience').classList.toggle('hidden-ui');$('#restoreUI').hidden=!v}$('#hideUI').onclick=hide;$('#restoreUI').onclick=hide;$('#fullscreen').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{toast('目前瀏覽器不支援全螢幕')}};
 addEventListener('keydown',e=>{if(e.target.matches('input,button')&&e.code==='Space')return;keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(!e.repeat)shoot()}if(e.code==='KeyF'&&!e.repeat)hide();if(e.code==='KeyR')jump('overview')});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());document.querySelectorAll('[data-key]').forEach(el=>{let k=el.dataset.key;el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);keys.add(k)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>keys.delete(k))});
-function update(dt){basis();fx.listener(cam.x,cam.y,cam.z,right[0],right[2]);if(mode==='fly'){const sp=(keys.has('ShiftLeft')?440:150)*dt;let f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0),r=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);cam.x+=sp*(f*forward[0]+r*right[0]);cam.y+=sp*(f*forward[1]+(keys.has('KeyE')?1:0)-(keys.has('KeyQ')?1:0));cam.z+=sp*(f*forward[2]+r*right[2]);cam.y=clamp(cam.y,8,2800);cam.x=clamp(cam.x,-3600,3600);cam.z=clamp(cam.z,-3600,3600);}
+function update(dt){towerEffects.update(dt);basis();fx.listener(cam.x,cam.y,cam.z,right[0],right[2]);if(mode==='fly'){const sp=(keys.has('ShiftLeft')?440:150)*dt;let f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0),r=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);cam.x+=sp*(f*forward[0]+r*right[0]);cam.y+=sp*(f*forward[1]+(keys.has('KeyE')?1:0)-(keys.has('KeyQ')?1:0));cam.z+=sp*(f*forward[2]+r*right[2]);cam.y=clamp(cam.y,8,2800);cam.x=clamp(cam.x,-3600,3600);cam.z=clamp(cam.z,-3600,3600);}
  for(let i=rockets.length-1;i>=0;i--){let r=rockets[i];if(r.t===0)fx.launch(r.x,8,r.z,r.pow);r.t+=dt;let t=Math.min(1,r.t/r.d);r.y=8+r.h*(1-(1-t)**1.55);for(let k=0;k<3;k++)spark(r.x+range(-2,2),r.y,r.z+range(-2,2),range(-3,3),-35,range(-3,3),pick(colors[r.pal]),.6,.08,1.7,3);if(t>=1){burst(r.x,r.y,r.z,r.kind,r.pal,r.pow);rockets.splice(i,1)}}
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;if(p.life<=0||p.y<0){particles[i]=particles[particles.length-1];particles.pop();continue;}let damp=p.drag**(dt*60);p.vx*=damp;p.vy*=damp;p.vz*=damp;p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}
- if(auto){timer-=dt;showTimer+=dt;if(timer<0){launch(pick(['ring','willow','chrysanthemum','glitter']),pick(Object.keys(colors)),range(.7,1));if(rand()<.5)launch('chrysanthemum','gold',.85);timer=range(.75,1.5)}if(showTimer>10){towerShow('gold',.85);showTimer=0}}
+ if(auto){timer-=dt;showTimer+=dt;if(timer<0){towerEffects.show(pick(['gold','gold','white','pink','blue','mixed']),range(.75,.98),pick(['chrysanthemum','willow','ring','glitter']));timer=range(4.6,5.6)}if(showTimer>17){launch('chrysanthemum',pick(['gold','white','pink']),.7);showTimer=0}}
  $('#altitude').textContent='高度 '+Math.round(cam.y)+' m';$('#needle').style.transform='rotate('+(yaw*180/PI+180)+'deg)';let m=project(0,540,0),mark=$('#landmark');if(m&&m[0]>0&&m[0]<W&&m[1]>60&&m[1]<H*.8){mark.style.left=m[0]+'px';mark.style.top=m[1]+'px';mark.style.opacity=1}else mark.style.opacity=0;
 }
 function draw(){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#070c1c');grad.addColorStop(.6,'#19243a');grad.addColorStop(1,'#28313d');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);for(let s of stars){ctx.globalAlpha=s[3];ctx.fillStyle='#b5ccee';ctx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}ctx.globalAlpha=1;
@@ -80,5 +73,5 @@ function draw(){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'
  ctx.globalCompositeOperation='lighter';for(let p of particles){let a=project(p.x,p.y,p.z);if(!a||a[0]<-30||a[0]>W+30||a[1]<-30||a[1]>H+30)continue;let f=Math.pow(p.life/p.max,.65),b=project(p.x-p.vx*p.trail,p.y-p.vy*p.trail,p.z-p.vz*p.trail);ctx.globalAlpha=f*.75;line(a,b,p.col,Math.max(.45,Math.min(2,p.size*a[3]*.7)));ctx.fillStyle=p.col;let s=clamp(p.size*a[3],.8,4);ctx.globalAlpha=f*.95;ctx.beginPath();ctx.arc(a[0],a[1],s*.65,0,TAU);ctx.fill();ctx.globalAlpha=f*.16;ctx.beginPath();ctx.arc(a[0],a[1],s*2.5,0,TAU);ctx.fill();}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
-burst(-215,480,-125,'chrysanthemum','gold',.9);burst(195,530,30,'chrysanthemum','pink',.85);burst(-310,390,210,'ring','white',.65);towerShow('gold',.8);
+towerShow('gold',.95);
 let last=performance.now(),first=true;function frame(now){let dt=Math.min(.06,Math.max(.01,(now-last)/1000));last=now;update(dt);draw();if(first){first=false;$('#loader').classList.add('hide');setTimeout(()=>$('#loader').remove(),700)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
