@@ -1,6 +1,6 @@
 import {createTowerEffects} from './tower-effects.js?v=6';
-import {initShow} from './show-control.js?v=8';
-import {fx} from './audio.js?v=8';
+import {initShow} from './show-control.js?v=9';
+import {fx} from './audio.js?v=9';
 // Software-rendered 3D city: the same real-time camera and world-space particle controls.
 const $=s=>document.querySelector(s), canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});$('#scene').append(canvas);
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));let seed=9042;function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}const range=(a,b)=>a+(b-a)*rand(),pick=a=>a[0|rand()*a.length];let W,H,DPR;

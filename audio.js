@@ -7,24 +7,35 @@ const music=new Audio();music.loop=false;music.preload='none';music.volume=.40;
 const defaultMusic=new URL('./music.mp3',import.meta.url).href;
 let objectURL=null,musicSourceSet=false,musicPausedByUser=false,musicUnavailable=false;
 let context=null,master=null,buffers={},soundOn=false,initialized=false,fired=false,loading=null,volume=0;
-let finaleSent=false,musicEnded=false,watchers={};
+let finaleSent=false,musicEnded=false,watchers={},timelineTimer=0;
+const SKIP_TAIL_SECONDS=20,FINALE_SECONDS=18;
 let position={x:0,y:0,z:0,rx:1,rz:0},lastSpray=-100,lastBurst=-100;
 const activeSources=new Set(),status=$('#musicName'),samples={launch:'launch.mp3',spray:'spray.mp3'};
 const trackName=()=>objectURL?musicFileName:'music.mp3';
 let musicFileName='';
 function setMusicSource(src,name){music.src=src;musicSourceSet=true;musicUnavailable=false;musicPausedByUser=false;status.textContent=name;$('#musicPlay').disabled=false;}
 function prepareDefaultMusic(){if(!musicSourceSet)setMusicSource(defaultMusic,'music.mp3');}
-export function isFinaleWindow(duration,currentTime){return Number.isFinite(duration)&&duration>0&&currentTime>0&&duration-currentTime<=Math.min(18,duration*.25);}
+export function playbackEndTime(duration){return Number.isFinite(duration)&&duration>=0?Math.max(0,duration-SKIP_TAIL_SECONDS):Infinity;}
+export function isFinaleWindow(duration,currentTime){
+ const end=playbackEndTime(duration);
+ return Number.isFinite(end)&&end>0&&currentTime>0&&currentTime<end&&end-currentTime<=Math.min(FINALE_SECONDS,end*.25);
+}
+function finishMusic(){
+ if(!fired||musicEnded)return;
+ musicEnded=true;clearInterval(timelineTimer);timelineTimer=0;
+ // Stop playback itself before notifying the show controller, not merely hide the visuals.
+ music.pause();music.muted=true;status.textContent=trackName()+' · 播放結束';watchers.onEnd?.();
+}
 function checkTimeline(){
- if(!fired||musicEnded||finaleSent||music.paused)return;
+ if(!fired||musicEnded)return;
+ const cutoff=playbackEndTime(music.duration);
+ if(Number.isFinite(cutoff)&&music.currentTime>=cutoff){finishMusic();return;}
+ if(music.paused||finaleSent)return;
  if(isFinaleWindow(music.duration,music.currentTime)){finaleSent=true;watchers.onFinale?.();}
 }
 music.addEventListener('timeupdate',checkTimeline);
 music.addEventListener('durationchange',checkTimeline);
-music.addEventListener('ended',()=>{
- if(!fired||musicEnded)return;
- musicEnded=true;status.textContent=trackName()+' · 播放結束';watchers.onEnd?.();
-});
+music.addEventListener('ended',finishMusic);
 music.addEventListener('error',()=>{musicUnavailable=true;status.textContent=objectURL?'無法讀取此音檔':'尚未放入 music.mp3，可選擇本機音樂';});
 music.addEventListener('playing',()=>{status.textContent=trackName()+(fired?' · 播放中':' · 等待倒數');checkTimeline();});
 function startMusic(){
@@ -120,7 +131,7 @@ $('#musicPlay').addEventListener('click',()=>{
 $('#musicVolume').addEventListener('input',e=>{music.volume=Number(e.target.value)/100;$('#musicVolumeValue').textContent=e.target.value+'%';});
 $('#fxVolume').addEventListener('input',e=>{volume=Number(e.target.value)/100;$('#fxVolumeValue').textContent=e.target.value+'%';if(master&&context)master.gain.setTargetAtTime(soundOn?volume:0,context.currentTime,.03);});
 function resetShow(){
- fired=false;finaleSent=false;musicEnded=false;
+ fired=false;finaleSent=false;musicEnded=false;clearInterval(timelineTimer);timelineTimer=0;
  for(const src of activeSources){try{src.stop();}catch{}}activeSources.clear();lastSpray=lastBurst=-100;
  music.pause();music.muted=false;
  try{music.currentTime=0;}catch{}
@@ -138,6 +149,7 @@ function beginMusic(){
  fired=true;musicEnded=false;finaleSent=false;
  try{music.currentTime=0;}catch{}
  music.muted=!soundOn;startMusic();
+ clearInterval(timelineTimer);timelineTimer=setInterval(checkTimeline,50);checkTimeline();
 }
 function play(kind,x,y,z,power=1){
  if(kind==='burst'||volume<=0||!context||!soundOn||!buffers[kind])return;
