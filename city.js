@@ -1,6 +1,6 @@
 import {createTowerEffects} from './tower-effects.js?v=6';
-import {initShow} from './show-control.js?v=6';
-import {fx} from './audio.js?v=6';
+import {initShow} from './show-control.js?v=8';
+import {fx} from './audio.js?v=8';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -9,7 +9,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const $=s=>document.querySelector(s), scene=new THREE.Scene(), canvasEl=$('#scene');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=7');throw e;}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=8');throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x060813);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;canvasEl.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,1,18000);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=120;orbit.maxDistance=4800;orbit.maxPolarAngle=Math.PI*.49;orbit.target.set(0,205,0);

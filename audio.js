@@ -6,10 +6,10 @@ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
 const music=new Audio();music.loop=false;music.preload='none';music.volume=.40;
 const defaultMusic=new URL('./music.mp3',import.meta.url).href;
 let objectURL=null,musicSourceSet=false,musicPausedByUser=false,musicUnavailable=false;
-let context=null,master=null,buffers={},soundOn=false,initialized=false,fired=false,loading=null,volume=.90;
+let context=null,master=null,buffers={},soundOn=false,initialized=false,fired=false,loading=null,volume=0;
 let finaleSent=false,musicEnded=false,watchers={};
 let position={x:0,y:0,z:0,rx:1,rz:0},lastSpray=-100,lastBurst=-100;
-const activeSources=new Set(),status=$('#musicName'),samples={launch:'launch.mp3',burst:'burst.mp3',spray:'spray.mp3'};
+const activeSources=new Set(),status=$('#musicName'),samples={launch:'launch.mp3',spray:'spray.mp3'};
 const trackName=()=>objectURL?musicFileName:'music.mp3';
 let musicFileName='';
 function setMusicSource(src,name){music.src=src;musicSourceSet=true;musicUnavailable=false;musicPausedByUser=false;status.textContent=name;$('#musicPlay').disabled=false;}
@@ -140,7 +140,7 @@ function beginMusic(){
  music.muted=!soundOn;startMusic();
 }
 function play(kind,x,y,z,power=1){
- if(!context||!soundOn||!buffers[kind])return;
+ if(kind==='burst'||volume<=0||!context||!soundOn||!buffers[kind])return;
  if(context.state==='suspended'){context.resume().catch(()=>{});return;}
  if(context.state!=='running')return;
  if(kind==='spray'){if(context.currentTime-lastSpray<.16)return;lastSpray=context.currentTime;}
@@ -160,7 +160,8 @@ export const fx={
  primeCountdown,beginMusic,resetShow,
  watchMusic(callbacks){watchers=callbacks;},
  listener(x,y,z,rx,rz){Object.assign(position,{x,y,z,rx,rz});},
- burst(x,y,z,power=1){play('burst',x,y,z,power);},
+ // Visual shell breaks are intentionally silent.
+ burst(){},
  launch(x,y,z,power=1){play('launch',x,y,z,power);},
  spray(x,y,z,power=1){play('spray',x,y,z,power);}
 };
