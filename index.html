@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#070a15"/>
+<title>TAIPEI 101｜煙火之城</title>
+<meta name="description" content="自由探索台北 101 的 3D 夜景，掌控天際線上的煙火。"/>
+<link rel="stylesheet" href="./style.css"/>
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body>
+<main id="experience">
+<div id="scene"></div><div id="vignette"></div>
+<header class="top">
+  <div class="brand"><div><h1>台北 101</h1><div class="subtitle">跨年煙火模擬器</div></div></div>
+  <div class="top-right"><div class="status"><span class="dot"></span><span>WebGL 3D</span></div><button class="icon-btn" id="fullscreen" aria-label="全螢幕" title="全螢幕">⛶</button><button class="icon-btn" id="hideUI" aria-label="隱藏介面" title="隱藏介面">◉</button></div>
+</header>
+<div class="landmark" id="landmark"><span class="landmark-pin"></span><span>TAIPEI 101</span></div>
+<div class="bottom-left">
+  <div class="compass" aria-label="羅盤"><span>N</span><div class="compass-ring"><i id="needle"></i></div><span>S</span></div>
+  <div class="camera-panel glass">
+    <div class="panel-kicker">視角 <span id="altitude">高度 480 m</span></div>
+    <div class="segments"><button id="orbit" class="active">環繞</button><button id="fly">自由飛行</button></div>
+    <div class="preset"><button data-preset="overview">天際線</button><button data-preset="street">街景</button><button data-preset="aerial">高空</button><button id="reset" title="重置視角">↻</button></div>
+    <div id="help">拖曳旋轉 · 滾輪縮放 · 右鍵平移</div>
+  </div>
+</div>
+<section class="fire-panel glass">
+  <div class="panel-title"><h2>煙火</h2><div class="live"><span class="dot"></span><span id="showStatus">自動演出</span></div></div>
+  <div class="auto-row"><span>自動煙火秀</span><button id="autoplay" class="toggle on" role="switch" aria-checked="true" aria-label="自動煙火秀"><i></i></button></div>
+  <div class="control-label">煙火款式</div><div class="types" id="types">
+    <button class="selected" data-type="chrysanthemum"><span class="type-icon">✺</span>菊花</button>
+    <button data-type="willow"><span class="type-icon">✳</span>垂柳</button>
+    <button data-type="ring"><span class="type-icon">◌</span>光環</button>
+    <button data-type="glitter"><span class="type-icon">✦</span>星雨</button></div>
+  <div class="control-label">煙火色彩</div><div id="colors" class="colors">
+    <button class="color selected" data-palette="gold" style="--color:#ffca78" aria-label="金色" title="金色"></button>
+    <button class="color" data-palette="pink" style="--color:#ff6eb6" aria-label="粉色" title="粉色"></button>
+    <button class="color" data-palette="blue" style="--color:#76b6ff" aria-label="藍色" title="藍色"></button>
+    <button class="color" data-palette="green" style="--color:#6bf0af" aria-label="綠色" title="綠色"></button>
+    <button class="color" data-palette="white" style="--color:#f0f4ff" aria-label="銀白" title="銀白"></button>
+    <button class="color rainbow" data-palette="mixed" aria-label="彩色" title="彩色"></button>
+  </div>
+  <div class="slider-label"><label for="power">煙火規模</label><strong id="powerValue">75%</strong></div><input id="power" type="range" min="25" max="100" value="75"/>
+  <button id="launch" class="primary"><span>✦</span> 發射煙火 <kbd>SPACE</kbd></button>
+  <div class="actions"><button id="towerFire">101 側噴秀</button><button id="finale">盛大終章</button></div>
+  
+</section>
+<div class="scene-footer">按 F 隱藏介面 <span>·</span> <span class="desktop-only">城市示意模型</span></div>
+<div id="mobileFlight" class="mobile-flight"><button data-key="KeyW">↑</button><div><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-key="KeyE">升</button><button data-key="KeyQ">降</button></div></div>
+<div id="toast" role="status"></div><div id="loader"><div class="loader-orb"></div><h2>載入 3D 場景</h2><p>準備城市模型與煙火粒子</p></div>
+<button id="restoreUI" class="icon-btn" title="顯示介面" aria-label="顯示介面" hidden>◉</button>
+</main>
+<script type="module" src="./city.js"></script>
+</body></html>

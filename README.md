@@ -4,12 +4,12 @@
 
 ## GitHub Pages 部署
 
-1. 建立新的 GitHub repository（例如 `taipei-101-fireworks`）。
+1. 建立新的 GitHub repository（例如 `firework3Dcity`）。
 2. 解壓縮 ZIP，將解壓後的所有檔案與資料夾上傳至 repository 的根目錄（不要直接上傳 ZIP）。確認 `index.html` 位於根目錄，而不是外層資料夾內。
 3. Commit changes 到 `main` branch。
 4. 開啟 repository 的 Settings → Pages → Build and deployment。
 5. Source 選擇 **Deploy from a branch**，Branch 選擇 **main**，資料夾選擇 **/(root)**，然後 Save。
-6. 等待 GitHub Pages 顯示網站網址，通常格式為 `https://你的帳號.github.io/taipei-101-fireworks/`。
+6. 等待 GitHub Pages 顯示網站網址，通常格式為 `https://你的帳號.github.io/firework3Dcity/`。
 
 GitHub Pages 通常是公開網站。GitHub Free 可使用公開的 repository。
 官方文件：https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
