@@ -1,6 +1,6 @@
-import {createTowerEffects} from './tower-effects.js?v=5';
-import {initShow} from './show-control.js?v=5';
-import {fx} from './audio.js?v=5';
+import {createTowerEffects} from './tower-effects.js?v=6';
+import {initShow} from './show-control.js?v=6';
+import {fx} from './audio.js?v=6';
 // Software-rendered 3D city: the same real-time camera and world-space particle controls.
 const $=s=>document.querySelector(s), canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});$('#scene').append(canvas);
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));let seed=9042;function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}const range=(a,b)=>a+(b-a)*rand(),pick=a=>a[0|rand()*a.length];let W,H,DPR;
@@ -43,7 +43,7 @@ function drawFace(pts,building,face,depth){let b=building,tower=b.tower;const co
 }
 function drawBuilding(b){let x=b.x,z=b.z,y=b.y,h=b.h,w=b.w/2,d=b.d/2,wt=b.topW/2,dt=b.topD/2;let p=[project(x-w,y,z-d),project(x+w,y,z-d),project(x+w,y,z+d),project(x-w,y,z+d),project(x-wt,y+h,z-dt),project(x+wt,y+h,z-dt),project(x+wt,y+h,z+dt),project(x-wt,y+h,z+dt)];if(p.some(x=>!x))return;if(p.every(q=>q[0]<-10||q[0]>W+10||q[1]<-10||q[1]>H+10))return;let visible=[];if(cam.z<z-d)visible.push(0);if(cam.x>x+w)visible.push(1);if(cam.z>z+d)visible.push(2);if(cam.x<x-w)visible.push(3);if(!visible.length)visible=[0,1,2,3];for(let f of visible)drawFace([p[f],p[(f+1)%4],p[4+(f+1)%4],p[4+f]],b,f,p[f][2]);if(cam.y>y+h){poly([p[4],p[5],p[6],p[7]],b.tower?'#31505b':'#252d38','#62717e44',.8);if(b.tower&&h===4){ctx.save();ctx.shadowColor='#97ddff';ctx.shadowBlur=7;for(let i=4;i<8;i++)line(p[i],p[4+(i-3)%4],'#c8f4ff',1.2);ctx.restore()}}}
 const colors={gold:['#ffcc71','#ffe3b9','#ffb948'],pink:['#ff6aa5','#ff9bc7','#ffd5e9'],blue:['#62aaff','#9bcbff','#d9e7ff'],green:['#56f3ae','#a4ffc7','#d5ffe7'],white:['#fff1d6','#ffffff','#cceaff'],mixed:['#ffce7b','#ff67b2','#72b8ff','#6cefb7','#cc99ff']};
-let particles=[],rockets=[],type='chrysanthemum',pal='gold',power=.75,auto=false,running=false;function spark(x,y,z,vx,vy,vz,col,life,trail=.15,size=2,grav=11,drag=.97){if(particles.length<12000)particles.push({x,y,z,vx,vy,vz,col,life,max:life,trail,size,grav,drag})}
+let particles=[],rockets=[],type='choreography',pal='mixed',power=.75,auto=false,running=false;function spark(x,y,z,vx,vy,vz,col,life,trail=.15,size=2,grav=11,drag=.97){if(particles.length<12000)particles.push({x,y,z,vx,vy,vz,col,life,max:life,trail,size,grav,drag})}
 function burst(x,y,z,t=type,p=pal,pow=power){fx.burst(x,y,z,pow);let n=100+pow*130,v=75+pow*65;
  for(let i=0;i<n;i++){let a=i*2.399963,yy=1-2*(i+.5)/n,r=Math.sqrt(1-yy*yy),vx=Math.cos(a)*r,vy=yy,vz=Math.sin(a)*r;if(t==='ring'){a=i/n*TAU;vx=Math.cos(a);vy=Math.sin(a)*.9;vz=Math.sin(a)*.3}let speed=v*range(.72,1.08)*(t==='willow'?.8:1);spark(x,y,z,vx*speed,vy*speed,vz*speed,pick(colors[p]),range(2,3.6)*(t==='willow'?1.32:1),t==='willow'?.24:t==='glitter'?.08:.14,range(1.1,2.4),t==='willow'?20:10);}
 }
@@ -75,5 +75,5 @@ function draw(){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'
  ctx.globalCompositeOperation='lighter';for(let p of particles){let a=project(p.x,p.y,p.z);if(!a||a[0]<-30||a[0]>W+30||a[1]<-30||a[1]>H+30)continue;let f=Math.pow(p.life/p.max,.65),b=project(p.x-p.vx*p.trail,p.y-p.vy*p.trail,p.z-p.vz*p.trail);ctx.globalAlpha=f*.75;line(a,b,p.col,Math.max(.45,Math.min(2,p.size*a[3]*.7)));ctx.fillStyle=p.col;let s=clamp(p.size*a[3],.8,4);ctx.globalAlpha=f*.95;ctx.beginPath();ctx.arc(a[0],a[1],s*.65,0,TAU);ctx.fill();ctx.globalAlpha=f*.16;ctx.beginPath();ctx.arc(a[0],a[1],s*2.5,0,TAU);ctx.fill();}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
-initShow({onStart:()=>{running=true;setAuto(true);},onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});
+initShow({onStart:()=>{running=true;setAuto(true);},onFinale:()=>{setAuto(true);towerEffects.startFinale(()=>({pal,power,kind:type}));$('#showStatus').textContent='最終章';},onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});
 let last=performance.now(),first=true;function frame(now){let dt=Math.min(.06,Math.max(.01,(now-last)/1000));last=now;update(dt);draw();if(first){first=false;$('#loader').classList.add('hide');setTimeout(()=>$('#loader').remove(),700)}requestAnimationFrame(frame)}requestAnimationFrame(frame);

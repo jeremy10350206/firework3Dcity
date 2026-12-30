@@ -1,4 +1,4 @@
-import {fx} from './audio.js?v=5';
+import {fx} from './audio.js?v=6';
 
 // The clock is based on a monotonic deadline, never a frame-count decrement.
 export function createCountdownClock({deadline,onTick,onMusic,onZero}){
@@ -13,7 +13,7 @@ export function createCountdownClock({deadline,onTick,onMusic,onZero}){
   return true;
  };
 }
-export function initShow({onStart,onReset}){
+export function initShow({onStart,onFinale,onReset}){
  const root=document.querySelector('#experience'),button=document.querySelector('#showButton');
  const display=document.querySelector('#countdownDisplay'),number=document.querySelector('#countdownNumber');
  const controls=['launch','towerFire','finale','autoplay'].map(id=>document.getElementById(id));
@@ -35,6 +35,10 @@ export function initShow({onStart,onReset}){
   musicTimer=setTimeout(()=>{if(state==='counting')advance(performance.now());},3000);
   zeroTimer=setTimeout(()=>{if(state==='counting')advance(performance.now());},10000);
  }
+ fx.watchMusic({
+  onFinale:()=>{if(state==='running')onFinale?.();},
+  onEnd:()=>{if(state!=='ready')reset();}
+ });
  button.addEventListener('click',()=>state==='ready'?start():reset());
  setState('ready');
  return {get running(){return state==='running';},reset};

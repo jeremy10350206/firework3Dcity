@@ -1,6 +1,6 @@
-import {createTowerEffects} from './tower-effects.js?v=5';
-import {initShow} from './show-control.js?v=5';
-import {fx} from './audio.js?v=5';
+import {createTowerEffects} from './tower-effects.js?v=6';
+import {initShow} from './show-control.js?v=6';
+import {fx} from './audio.js?v=6';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -9,7 +9,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const $=s=>document.querySelector(s), scene=new THREE.Scene(), canvasEl=$('#scene');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=5');throw e;}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=6');throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x060813);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;canvasEl.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,1,18000);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=120;orbit.maxDistance=4800;orbit.maxPolarAngle=Math.PI*.49;orbit.target.set(0,205,0);
@@ -108,7 +108,7 @@ const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.Buf
 const pMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:false,uniforms:{pixelRatio:{value:renderer.getPixelRatio()}},vertexShader:`attribute vec3 color;attribute float aAlpha;attribute float aSize;varying vec3 vColor;varying float vAlpha;uniform float pixelRatio;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*pixelRatio*750./max(1.,-mv.z),1.1,24.);vColor=color;vAlpha=aAlpha;}`,fragmentShader:`varying vec3 vColor;varying float vAlpha;void main(){float d=length(gl_PointCoord-vec2(.5))*2.;if(d>1.)discard;float a=exp(-d*d*5.5);float core=max(0.,1.-d*2.5);gl_FragColor=vec4(vColor*(.85+core*2.1),vAlpha*a);}`});
 const sparksMesh=new THREE.Points(pGeo,pMat);sparksMesh.frustumCulled=false;scene.add(sparksMesh);
 const lGeo=new THREE.BufferGeometry();lGeo.setAttribute('position',new THREE.BufferAttribute(lPos,3).setUsage(THREE.DynamicDrawUsage));lGeo.setAttribute('color',new THREE.BufferAttribute(lColor,3).setUsage(THREE.DynamicDrawUsage));lGeo.setDrawRange(0,0);const lMesh=new THREE.LineSegments(lGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false}));lMesh.frustumCulled=false;scene.add(lMesh);
-let particles=[],rockets=[],type='chrysanthemum',palette='gold',power=.75,auto=false,running=false;
+let particles=[],rockets=[],type='choreography',palette='mixed',power=.75,auto=false,running=false;
 const colorObj=new THREE.Color();
 function spark(x,y,z,vx,vy,vz,color,life,size,drag=.975,grav=13,trail=.13,twinkle=false){if(particles.length>=maxP-1)return;const c=new THREE.Color(color);particles.push({x,y,z,vx,vy,vz,r:c.r*2.2,g:c.g*2.2,b:c.b*2.2,life,max:life,size,drag,grav,trail,twinkle,phase:range(0,6)});}
 function explode(x,y,z,kind=type,pal=palette,pow=power){fx.burst(x,y,z,pow);let colors=palettes[pal]||palettes.gold;const base=66+pow*65;let n=Math.round(100+pow*145),life=kind==='willow'?4.2:2.7,speed=kind==='willow'?base*.8:base;let rot=range(0,TAU), tilt=range(-.7,.7);
@@ -169,4 +169,4 @@ function updateCamera(dt){if(transition){transition.t+=dt*1.3;let t=Math.min(1,t
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);pMat.uniforms.pixelRatio.value=renderer.getPixelRatio();});
 let last=performance.now(),first=true;
 function frame(now){const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;updateCamera(dt);updateTraffic(dt);updateFireworks(dt);beacon.visible=Math.sin(now/340)>.0;composer.render();if(first){first=false;$('#loader').classList.add('hide');setTimeout(()=>$('#loader').remove(),700);}requestAnimationFrame(frame);}
-initShow({onStart:()=>{running=true;setAuto(true);},onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});requestAnimationFrame(frame);
+initShow({onStart:()=>{running=true;setAuto(true);},onFinale:()=>{setAuto(true);towerEffects.startFinale(()=>({pal:palette,power,kind:type}));$('#showStatus').textContent='最終章';},onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});requestAnimationFrame(frame);

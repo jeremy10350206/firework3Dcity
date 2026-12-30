@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101217">
 <title>台北 101 煙火模擬器</title>
 <meta name="description" content="探索立體台北夜景，施放跨年煙火。">
-<link rel="stylesheet" href="./style.css?v=5">
+<link rel="stylesheet" href="./style.css?v=6">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 </head>
 <body>
@@ -45,8 +45,8 @@
           <button id="musicPlay" disabled>播放 / 暫停</button>
           <label class="range-row" for="musicVolume">音樂音量 <span id="musicVolumeValue">40%</span></label>
           <input type="range" id="musicVolume" min="0" max="100" value="40">
-          <label class="range-row" for="fxVolume">煙火音量 <span id="fxVolumeValue">70%</span></label>
-          <input type="range" id="fxVolume" min="0" max="100" value="70">
+          <label class="range-row" for="fxVolume">煙火音量 <span id="fxVolumeValue">90%</span></label>
+          <input type="range" id="fxVolume" min="0" max="100" value="90">
           <p>音樂只在你的瀏覽器中播放，不上傳。</p>
         </div>
       </details>
@@ -80,19 +80,20 @@
       <div class="menu-body fire-options">
         <div class="field-label">煙火形狀</div>
         <div class="types" id="types">
-          <button class="selected" data-type="chrysanthemum">菊花</button>
+          <button class="selected" data-type="choreography">編排</button>
+          <button data-type="chrysanthemum">圓形</button>
           <button data-type="willow">垂柳</button>
           <button data-type="ring">光環</button>
           <button data-type="glitter">星雨</button>
         </div>
         <div class="field-label">色彩</div>
         <div id="colors" class="colors">
-          <button class="color selected" data-palette="gold" style="--color:#ffca78" aria-label="金色" title="金色"></button>
+          <button class="color" data-palette="gold" style="--color:#ffca78" aria-label="金色" title="金色"></button>
           <button class="color" data-palette="pink" style="--color:#ff6eb6" aria-label="粉色" title="粉色"></button>
           <button class="color" data-palette="blue" style="--color:#76b6ff" aria-label="藍色" title="藍色"></button>
           <button class="color" data-palette="green" style="--color:#6bf0af" aria-label="綠色" title="綠色"></button>
           <button class="color" data-palette="white" style="--color:#f0f4ff" aria-label="銀白" title="銀白"></button>
-          <button class="color rainbow" data-palette="mixed" aria-label="彩色" title="彩色"></button>
+          <button class="color rainbow selected" data-palette="mixed" aria-label="彩色" title="彩色"></button>
         </div>
         <label class="range-row" for="power">規模 <span id="powerValue">75%</span></label><input id="power" type="range" min="25" max="100" value="75">
       </div>
@@ -103,6 +104,6 @@
   <button id="restoreUI" class="utility" title="顯示介面" aria-label="顯示介面" hidden>顯示介面</button>
   <div class="credit">城市示意模型</div>
 </main>
-<script type="module" src="./city.js?v=5"></script>
+<script type="module" src="./city.js?v=6"></script>
 </body>
 </html>
