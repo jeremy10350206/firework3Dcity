@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101217">
 <title>台北 101 煙火模擬器</title>
 <meta name="description" content="探索立體台北夜景，施放跨年煙火。">
-<link rel="stylesheet" href="./style.css?v=6">
+<link rel="stylesheet" href="./style.css?v=7">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 </head>
 <body>
@@ -54,10 +54,6 @@
       <button id="hideUI" class="utility" aria-label="隱藏介面" title="隱藏介面 (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
     </div>
   </header>
-  <div class="navigation-readout">
-    <div class="compass"><span>N</span><div class="compass-ring"><i id="needle"></i></div></div>
-    <span id="altitude">高度 480 m</span>
-  </div>
   <div class="landmark" id="landmark" aria-hidden="true"></div>
   <div class="hint" id="help">拖曳旋轉 · 滾輪縮放 · 右鍵平移</div>
   <div class="status"><span></span><span>WebGL 3D</span></div>
@@ -104,6 +100,6 @@
   <button id="restoreUI" class="utility" title="顯示介面" aria-label="顯示介面" hidden>顯示介面</button>
   <div class="credit">城市示意模型</div>
 </main>
-<script type="module" src="./city.js?v=6"></script>
+<script type="module" src="./city.js?v=7"></script>
 </body>
 </html>

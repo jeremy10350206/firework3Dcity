@@ -61,7 +61,7 @@ function update(dt){towerEffects.update(dt);basis();fx.listener(cam.x,cam.y,cam.
  for(let i=rockets.length-1;i>=0;i--){let r=rockets[i];if(r.t===0)fx.launch(r.x,8,r.z,r.pow);r.t+=dt;let t=Math.min(1,r.t/r.d);r.y=8+r.h*(1-(1-t)**1.55);for(let k=0;k<3;k++)spark(r.x+range(-2,2),r.y,r.z+range(-2,2),range(-3,3),-35,range(-3,3),pick(colors[r.pal]),.6,.08,1.7,3);if(t>=1){burst(r.x,r.y,r.z,r.kind,r.pal,r.pow);rockets.splice(i,1)}}
  for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;if(p.life<=0||p.y<0){particles[i]=particles[particles.length-1];particles.pop();continue;}let damp=p.drag**(dt*60);p.vx*=damp;p.vy*=damp;p.vz*=damp;p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}
 
- $('#altitude').textContent='高度 '+Math.round(cam.y)+' m';$('#needle').style.transform='rotate('+(yaw*180/PI+180)+'deg)';let m=project(0,540,0),mark=$('#landmark');if(m&&m[0]>0&&m[0]<W&&m[1]>60&&m[1]<H*.8){mark.style.left=m[0]+'px';mark.style.top=m[1]+'px';mark.style.opacity=1}else mark.style.opacity=0;
+ let m=project(0,540,0),mark=$('#landmark');if(m&&m[0]>0&&m[0]<W&&m[1]>60&&m[1]<H*.8){mark.style.left=m[0]+'px';mark.style.top=m[1]+'px';mark.style.opacity=1}else mark.style.opacity=0;
 }
 function draw(){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#070c1c');grad.addColorStop(.6,'#19243a');grad.addColorStop(1,'#28313d');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);for(let s of stars){ctx.globalAlpha=s[3];ctx.fillStyle='#b5ccee';ctx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}ctx.globalAlpha=1;
  // Render distant ridges and ground plane in perspective.

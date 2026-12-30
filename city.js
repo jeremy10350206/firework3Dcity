@@ -9,7 +9,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const $=s=>document.querySelector(s), scene=new THREE.Scene(), canvasEl=$('#scene');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=6');throw e;}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=7');throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x060813);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;canvasEl.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,1,18000);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=120;orbit.maxDistance=4800;orbit.maxPolarAngle=Math.PI*.49;orbit.target.set(0,205,0);
@@ -160,9 +160,9 @@ $('#fullscreen').onclick=async()=>{try{if(!document.fullscreenElement)await docu
 window.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,button')&&e.code==='Space')return;if(['Space','KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.repeat)return;if(e.code==='Space')fireOnce();if(e.code==='KeyF')toggleUI();if(e.code==='KeyR')jump('overview');});
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 document.querySelectorAll('[data-key]').forEach(el=>{const k=el.dataset.key;el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);keys.add(k)});for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,()=>keys.delete(k));});
-const localMove=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),north=new THREE.Vector3(),projected=new THREE.Vector3();
+const localMove=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),projected=new THREE.Vector3();
 function updateCamera(dt){if(transition){transition.t+=dt*1.3;let t=Math.min(1,transition.t);t=t*t*(3-2*t);camera.position.lerpVectors(transition.from,transition.to,t);orbit.target.lerpVectors(transition.targetFrom,transition.targetTo,t);orbit.update();if(transition.t>=1)transition=null;}else if(mode==='orbit')orbit.update();else{camera.getWorldDirection(forward);right.set(1,0,0).applyQuaternion(camera.quaternion);localMove.set(0,0,0);if(keys.has('KeyW')||keys.has('ArrowUp'))localMove.add(forward);if(keys.has('KeyS')||keys.has('ArrowDown'))localMove.sub(forward);if(keys.has('KeyD')||keys.has('ArrowRight'))localMove.add(right);if(keys.has('KeyA')||keys.has('ArrowLeft'))localMove.sub(right);if(keys.has('KeyE'))localMove.y+=1;if(keys.has('KeyQ'))localMove.y-=1;if(localMove.lengthSq()>0)camera.position.addScaledVector(localMove.normalize(),dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?440:150));camera.position.y=clamp(camera.position.y,8,2800);camera.position.x=clamp(camera.position.x,-3600,3600);camera.position.z=clamp(camera.position.z,-3600,3600);}
- camera.getWorldDirection(north);right.set(1,0,0).applyQuaternion(camera.quaternion);fx.listener(camera.position.x,camera.position.y,camera.position.z,right.x,right.z);$('#needle').style.transform='rotate('+(-Math.atan2(north.x,-north.z)*180/Math.PI)+'deg)';$('#altitude').textContent='高度 '+Math.round(camera.position.y)+' m';
+ right.set(1,0,0).applyQuaternion(camera.quaternion);fx.listener(camera.position.x,camera.position.y,camera.position.z,right.x,right.z);
  // Screen-space landmark marker, only if the spire is visible.
  projected.set(0,540,0).project(camera);const visible=projected.z>0&&projected.z<1&&Math.abs(projected.x)<.89&&Math.abs(projected.y)<.72&&mode==='orbit';const mark=$('#landmark');mark.style.opacity=visible?'1':'0';mark.style.left=((projected.x+1)*50)+'%';mark.style.top=((1-projected.y)*50)+'%';
 }
