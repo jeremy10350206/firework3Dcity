@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#101217">
 <title>台北 101 煙火模擬器</title>
 <meta name="description" content="探索立體台北夜景，施放跨年煙火。">
-<link rel="stylesheet" href="./style.css?v=3">
+<link rel="stylesheet" href="./style.css?v=5">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 </head>
 <body>
-<main id="experience">
+<main id="experience" data-show-state="ready">
   <div id="scene"></div>
   <header class="hud-top">
     <div class="location">
@@ -61,16 +61,18 @@
   <div class="landmark" id="landmark" aria-hidden="true"></div>
   <div class="hint" id="help">拖曳旋轉 · 滾輪縮放 · 右鍵平移</div>
   <div class="status"><span></span><span>WebGL 3D</span></div>
+  <div id="countdownDisplay" class="countdown-display" hidden aria-live="polite"><span id="countdownNumber">10</span></div>
   <div class="toolbar" aria-label="煙火控制">
+    <button id="showButton" class="show-button" type="button">開始倒數</button><span class="toolbar-divider show-divider"></span>
     <div class="auto-control">
-      <span class="auto-label">自動</span><button id="autoplay" class="toggle on" role="switch" aria-checked="true" aria-label="自動煙火秀"><i></i></button>
-      <div class="show-state" aria-hidden="true"><span class="dot"></span><span id="showStatus">自動演出</span></div>
+      <span class="auto-label">自動</span><button id="autoplay" class="toggle" role="switch" aria-checked="false" disabled aria-label="自動煙火秀"><i></i></button>
+      <div class="show-state" aria-hidden="true"><span class="dot"></span><span id="showStatus">等待倒數</span></div>
     </div>
     <div class="toolbar-divider"></div>
     <div class="launch-controls">
-      <button id="launch" class="launch-button">發射 <kbd>␣</kbd></button>
-      <button id="towerFire">101 齊放</button>
-      <button id="finale">終章</button>
+      <button id="launch" class="launch-button" disabled>發射 <kbd>␣</kbd></button>
+      <button id="towerFire" disabled>101 齊放</button>
+      <button id="finale" disabled>終章</button>
     </div>
     <div class="toolbar-divider"></div>
     <details class="menu settings-menu" id="settingsMenu">
@@ -101,6 +103,6 @@
   <button id="restoreUI" class="utility" title="顯示介面" aria-label="顯示介面" hidden>顯示介面</button>
   <div class="credit">城市示意模型</div>
 </main>
-<script type="module" src="./city.js?v=4"></script>
+<script type="module" src="./city.js?v=5"></script>
 </body>
 </html>

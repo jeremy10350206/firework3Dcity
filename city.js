@@ -1,5 +1,6 @@
-import {createTowerEffects} from './tower-effects.js';
-import {fx} from './audio.js';
+import {createTowerEffects} from './tower-effects.js?v=5';
+import {initShow} from './show-control.js?v=5';
+import {fx} from './audio.js?v=5';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -8,7 +9,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const $=s=>document.querySelector(s), scene=new THREE.Scene(), canvasEl=$('#scene');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=4');throw e;}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=5');throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x060813);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;canvasEl.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,1,18000);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=120;orbit.maxDistance=4800;orbit.maxPolarAngle=Math.PI*.49;orbit.target.set(0,205,0);
@@ -107,7 +108,7 @@ const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.Buf
 const pMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:false,uniforms:{pixelRatio:{value:renderer.getPixelRatio()}},vertexShader:`attribute vec3 color;attribute float aAlpha;attribute float aSize;varying vec3 vColor;varying float vAlpha;uniform float pixelRatio;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*pixelRatio*750./max(1.,-mv.z),1.1,24.);vColor=color;vAlpha=aAlpha;}`,fragmentShader:`varying vec3 vColor;varying float vAlpha;void main(){float d=length(gl_PointCoord-vec2(.5))*2.;if(d>1.)discard;float a=exp(-d*d*5.5);float core=max(0.,1.-d*2.5);gl_FragColor=vec4(vColor*(.85+core*2.1),vAlpha*a);}`});
 const sparksMesh=new THREE.Points(pGeo,pMat);sparksMesh.frustumCulled=false;scene.add(sparksMesh);
 const lGeo=new THREE.BufferGeometry();lGeo.setAttribute('position',new THREE.BufferAttribute(lPos,3).setUsage(THREE.DynamicDrawUsage));lGeo.setAttribute('color',new THREE.BufferAttribute(lColor,3).setUsage(THREE.DynamicDrawUsage));lGeo.setDrawRange(0,0);const lMesh=new THREE.LineSegments(lGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false}));lMesh.frustumCulled=false;scene.add(lMesh);
-let particles=[],rockets=[],type='chrysanthemum',palette='gold',power=.75,auto=true,autoTimer=5,showTimer=0;
+let particles=[],rockets=[],type='chrysanthemum',palette='gold',power=.75,auto=false,running=false;
 const colorObj=new THREE.Color();
 function spark(x,y,z,vx,vy,vz,color,life,size,drag=.975,grav=13,trail=.13,twinkle=false){if(particles.length>=maxP-1)return;const c=new THREE.Color(color);particles.push({x,y,z,vx,vy,vz,r:c.r*2.2,g:c.g*2.2,b:c.b*2.2,life,max:life,size,drag,grav,trail,twinkle,phase:range(0,6)});}
 function explode(x,y,z,kind=type,pal=palette,pow=power){fx.burst(x,y,z,pow);let colors=palettes[pal]||palettes.gold;const base=66+pow*65;let n=Math.round(100+pow*145),life=kind==='willow'?4.2:2.7,speed=kind==='willow'?base*.8:base;let rot=range(0,TAU), tilt=range(-.7,.7);
@@ -123,8 +124,8 @@ function explode(x,y,z,kind=type,pal=palette,pow=power){fx.burst(x,y,z,pow);let 
 function launchAt(x,z,kind=type,pal=palette,pow=power,delay=0){const y=range(320,620)+pow*55;const launch={x,z,y:8,t:0,dur:range(1.0,1.9),targetY:y,driftX:range(-48,48),driftZ:range(-48,48),kind,pal,pow,delay};rockets.push(launch);}
 function launchRandom(kind=type,pal=palette,pow=power,delay=0){let a=range(0,TAU),r=range(155,450);launchAt(Math.cos(a)*r,Math.sin(a)*r,kind,pal,pow,delay);}
 const towerEffects=createTowerEffects({fx,colors:palettes,random:rand,spawn:(x,y,z,vx,vy,vz,c,l,o)=>spark(x,y,z,vx,vy,vz,c,l,o.size,o.drag,o.gravity,o.trail,o.twinkle)});
-function towerShow(pow=power,pal=palette){towerEffects.show(pal,pow,type);autoTimer=Math.max(autoTimer,4.8);}
-function finale(){towerEffects.finale();autoTimer=Math.max(autoTimer,10);setTimeout(()=>launchRandom('chrysanthemum','gold',1),6750);toast('盛大終章 · 101 向外齊放');}
+function towerShow(pow=power,pal=palette){if(running)towerEffects.show(pal,pow,type);}
+function finale(){if(running){towerEffects.finale();toast('101 向外齊放');}}
 function updateFireworks(dt){towerEffects.update(dt);for(let i=rockets.length-1;i>=0;i--){let r=rockets[i];if(r.delay>0){r.delay-=dt;continue;}if(r.t===0)fx.launch(r.x,8,r.z,r.pow);r.t+=dt;let t=clamp(r.t/r.dur,0,1);let ease=1-(1-t)**1.55;r.y=8+r.targetY*ease;let x=r.x+r.driftX*t,z=r.z+r.driftZ*t;let col=pick(palettes[r.pal]);for(let k=0;k<3;k++)spark(x+range(-1,1),r.y,z+range(-1,1),range(-6,6),range(-50,-25),range(-6,6),col,range(.3,.7),range(2,4),.98,4,.075);
  if(t>=1){explode(x,r.y,z,r.kind,r.pal,r.pow);rockets.splice(i,1)}}
  let n=0,lines=0;for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;if(p.life<=0||p.y<0){particles[i]=particles[particles.length-1];particles.pop();continue;}
@@ -132,7 +133,7 @@ function updateFireworks(dt){towerEffects.update(dt);for(let i=rockets.length-1;
  if(p.trail>0){let k=lines*6,trail=p.trail*(.5+.5*f);lPos[k]=p.x;lPos[k+1]=p.y;lPos[k+2]=p.z;lPos[k+3]=p.x-p.vx*trail;lPos[k+4]=p.y-p.vy*trail;lPos[k+5]=p.z-p.vz*trail;lColor[k]=p.r*f*.68;lColor[k+1]=p.g*f*.68;lColor[k+2]=p.b*f*.68;lColor[k+3]=p.r*f*.015;lColor[k+4]=p.g*f*.015;lColor[k+5]=p.b*f*.015;lines++;}
  }
  pGeo.setDrawRange(0,n);for(let a of Object.values(pGeo.attributes))a.needsUpdate=true;lGeo.setDrawRange(0,lines*2);for(let a of Object.values(lGeo.attributes))a.needsUpdate=true;
- if(auto){autoTimer-=dt;showTimer+=dt;if(autoTimer<=0){towerEffects.show(pick(['gold','gold','white','pink','blue','mixed']),range(.75,.98),pick(['chrysanthemum','willow','ring','glitter']));autoTimer=range(4.6,5.6);}if(showTimer>17){launchRandom('chrysanthemum',pick(['gold','white','pink']),.7);showTimer=0;}}
+
 }
 // Camera navigation and controls.
 let mode='orbit',keys=new Set(),dragging=false,lastX=0,lastY=0,flyEuler=new THREE.Euler(0,0,0,'YXZ'),transition=null;
@@ -146,9 +147,10 @@ renderer.domElement.addEventListener('pointermove',e=>{if(mode!=='fly'||!draggin
 renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('wheel',e=>{if(mode!=='fly')return;e.preventDefault();let dir=new THREE.Vector3();camera.getWorldDirection(dir);camera.position.addScaledVector(dir,-e.deltaY*.6);camera.position.y=Math.max(9,camera.position.y)},{passive:false});
 let toastTimeout;function toast(txt){const e=$('#toast');e.textContent=txt;e.classList.add('on');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>e.classList.remove('on'),2000);}
-function fireOnce(){towerEffects.single(palette,power,type);toast('101 單層向外發射');}
+function fireOnce(){if(!running)return;towerEffects.single(palette,power,type);toast('101 單層向外發射');}
 $('#launch').onclick=fireOnce;$('#towerFire').onclick=()=>{towerShow(power,palette);toast('101 八層向外煙火秀')};$('#finale').onclick=finale;
-$('#autoplay').onclick=()=>{auto=!auto;$('#autoplay').classList.toggle('on',auto);$('#autoplay').setAttribute('aria-checked',auto);$('#showStatus').textContent=auto?'自動演出':'手動模式';$('#showStatus').previousElementSibling.style.background=auto?'#7be8ad':'#e0c18d';if(auto)autoTimer=0;};
+function setAuto(on){auto=on;$('#autoplay').classList.toggle('on',auto);$('#autoplay').setAttribute('aria-checked',auto);$('#showStatus').textContent=auto?'持續施放':running?'手動模式':'等待倒數';if(auto)towerEffects.startContinuous(()=>({pal:palette,power,kind:type}));else towerEffects.stopContinuous();}
+$('#autoplay').onclick=()=>{if(running)setAuto(!auto);};
 document.querySelectorAll('[data-type]').forEach(el=>el.onclick=()=>{type=el.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('selected',x===el))});
 document.querySelectorAll('[data-palette]').forEach(el=>el.onclick=()=>{palette=el.dataset.palette;document.querySelectorAll('[data-palette]').forEach(x=>x.classList.toggle('selected',x===el))});
 $('#power').oninput=e=>{power=Number(e.target.value)/100;$('#powerValue').textContent=e.target.value+'%'};
@@ -167,4 +169,4 @@ function updateCamera(dt){if(transition){transition.t+=dt*1.3;let t=Math.min(1,t
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);pMat.uniforms.pixelRatio.value=renderer.getPixelRatio();});
 let last=performance.now(),first=true;
 function frame(now){const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;updateCamera(dt);updateTraffic(dt);updateFireworks(dt);beacon.visible=Math.sin(now/340)>.0;composer.render();if(first){first=false;$('#loader').classList.add('hide');setTimeout(()=>$('#loader').remove(),700);}requestAnimationFrame(frame);}
-towerShow(.95,'gold');requestAnimationFrame(frame);
+initShow({onStart:()=>{running=true;setAuto(true);},onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});requestAnimationFrame(frame);

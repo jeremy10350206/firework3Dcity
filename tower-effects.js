@@ -3,10 +3,22 @@
 // even on devices using the slower Canvas compatibility renderer.
 export function createTowerEffects({spawn,fx,colors,random=Math.random}){
  const TAU=Math.PI*2,rand=(a,b)=>a+(b-a)*random(),pick=a=>a[Math.floor(random()*a.length)];
- let time=0,queue=[],manualLevel=3;
+ let time=0,queue=[],manualLevel=3,continuous=null,nextShot=0,step=0;
  const schedule=(delay,fn)=>{if(queue.length<240)queue.push({at:time+delay,fn});};
  function update(dt){
-  time+=dt;const ready=[];
+  time+=dt;
+  // Never wait between scripted rounds: a fresh tier fires every 0.15 seconds.
+  if(continuous){
+   let emitted=0;
+   while(time>=nextShot&&emitted<3){
+    const settings=continuous();
+    const phase=Math.floor(step/8)%2,level=phase?7-step%8:step%8;
+    tier(level,settings.pal||'gold',settings.power??.85,settings.kind||'chrysanthemum',step%3!==1,phase);
+    step++;nextShot+=.155;emitted++;
+   }
+   if(emitted===3&&nextShot<time)nextShot=time+.155;
+  }
+  const ready=[];
   for(let i=queue.length-1;i>=0;i--)if(queue[i].at<=time){ready.push(queue[i]);queue.splice(i,1);}
   ready.sort((a,b)=>a.at-b.at);for(const event of ready)event.fn();
  }
@@ -69,5 +81,8 @@ export function createTowerEffects({spawn,fx,colors,random=Math.random}){
  function finale(){
   show('gold',1,'chrysanthemum',0);show('white',1,'ring',2.5);show('mixed',1,'glitter',5.0);
  }
- return {update,single,show,finale};
+ function startContinuous(settings){continuous=settings;nextShot=time;step=0;}
+ function stopContinuous(){continuous=null;}
+ function clear(){continuous=null;queue.length=0;step=0;}
+ return {update,single,show,finale,startContinuous,stopContinuous,clear};
 }
