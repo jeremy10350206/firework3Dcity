@@ -13,14 +13,25 @@ export function createCountdownClock({deadline,onTick,onMusic,onZero}){
   return true;
  };
 }
-export function initShow({onStart,onFinale,onReset}){
+export function initShow({onStart,onFinale,onFinish,isSettled,onReset}){
  const root=document.querySelector('#experience'),button=document.querySelector('#showButton');
  const display=document.querySelector('#countdownDisplay'),number=document.querySelector('#countdownNumber');
  const controls=['launch','towerFire','finale','autoplay'].map(id=>document.getElementById(id));
  let state='ready',frameId=0,musicTimer=0,zeroTimer=0,hideTimer=0,advance=null;
- function setState(s){state=s;root.dataset.showState=s;button.textContent=s==='ready'?'開始倒數':s==='counting'?'取消倒數':'結束演出';controls.forEach(c=>c.disabled=s!=='running');}
+ function setState(s){state=s;root.dataset.showState=s;button.textContent=s==='ready'?'開始倒數':s==='counting'?'取消倒數':s==='ending'?'收尾中…':'結束演出';button.disabled=s==='ending';controls.forEach(c=>c.disabled=s!=='running');}
  function clearTimers(){cancelAnimationFrame(frameId);clearTimeout(musicTimer);clearTimeout(zeroTimer);clearTimeout(hideTimer);}
  function reset(){clearTimers();advance=null;onReset();fx.resetShow();display.hidden=true;display.classList.remove('finished');setState('ready');}
+ function finish(){
+  if(state==='counting'){reset();return;}
+  if(state!=='running')return;
+  clearTimers();advance=null;display.hidden=true;
+  setState('ending');onFinish();fx.resetShow();
+  // Keep the renderer alive until the last airborne particle has faded naturally.
+  const settle=()=>{if(state!=='ending')return;
+   if(isSettled()){reset();return;}frameId=requestAnimationFrame(settle);
+  };
+  frameId=requestAnimationFrame(settle);
+ }
  function start(){
   clearTimers();onReset();display.hidden=false;display.classList.remove('finished');number.textContent='10';setState('counting');
   // This happens directly within the Start button gesture, unlocking browser audio.
@@ -28,7 +39,7 @@ export function initShow({onStart,onFinale,onReset}){
   const startAt=performance.now(),deadline=startAt+10000;
   advance=createCountdownClock({deadline,onTick:n=>number.textContent=String(n),
    onMusic:()=>fx.beginMusic(),
-   onZero:()=>{setState('running');onStart();hideTimer=setTimeout(()=>{display.classList.add('finished');hideTimer=setTimeout(()=>{if(state==='running')display.hidden=true;},250);},450);}
+   onZero:()=>{if(state!=='counting')return;setState('running');onStart();hideTimer=setTimeout(()=>{display.classList.add('finished');hideTimer=setTimeout(()=>{if(state==='running')display.hidden=true;},250);},450);}
   });
   const tick=now=>{if(state==='counting'&&advance(now))frameId=requestAnimationFrame(tick);};
   frameId=requestAnimationFrame(tick);
@@ -37,9 +48,9 @@ export function initShow({onStart,onFinale,onReset}){
  }
  fx.watchMusic({
   onFinale:()=>{if(state==='running')onFinale?.();},
-  onEnd:()=>{if(state!=='ready')reset();}
+  onEnd:finish
  });
- button.addEventListener('click',()=>state==='ready'?start():reset());
+ button.addEventListener('click',()=>{if(state==='ready')start();else if(state==='running')finish();else if(state==='counting')reset();});
  setState('ready');
  return {get running(){return state==='running';},reset};
 }

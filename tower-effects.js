@@ -2,7 +2,7 @@
 export function createTowerEffects({spawn,fx,colors,random=Math.random}){
  const TAU=Math.PI*2,rand=(a,b)=>a+(b-a)*random(),pick=a=>a[Math.floor(random()*a.length)];
  let time=0,queue=[],manualLevel=3,continuous=null,nextShot=0,step=0,grand=false;
- const schedule=(delay,fn)=>{if(queue.length<240)queue.push({at:time+delay,fn});};
+ const schedule=(delay,fn,airborne=false)=>{if(queue.length<240)queue.push({at:time+delay,fn,airborne});};
  // Each scene is a different combination of motion, color, tempo and shell shape.
  // The fountain underneath never pauses, even during the spherical aerial breaks.
  const scenes=[
@@ -104,7 +104,7 @@ export function createTowerEffects({spawn,fx,colors,random=Math.random}){
     spawn(originX,y,originZ,vx,vy,vz,pick(c),delay+.09,{size:4.2,drag,gravity,trail:.48,twinkle:false});
     const k=-Math.log(drag)*60,factor=(1-Math.exp(-k*delay))/k;
     const endX=originX+vx*factor,endZ=originZ+vz*factor,endY=y+vy*factor-gravity/k*(delay-factor);
-    schedule(delay,()=>outwardBreak(endX,endY,endZ,ang,pal,power,shell));
+    schedule(delay,()=>outwardBreak(endX,endY,endZ,ang,pal,power,shell),true);
    }
   }
  }
@@ -124,6 +124,8 @@ export function createTowerEffects({spawn,fx,colors,random=Math.random}){
  function startContinuous(settings){grand=false;continuous=settings;nextShot=time;step=0;}
  function startFinale(settings){grand=true;continuous=settings;nextShot=time;step=0;}
  function stopContinuous(){continuous=null;grand=false;}
+ // End the launch sequence but let any comets already in flight complete their bursts.
+ function finish(){continuous=null;grand=false;queue=queue.filter(event=>event.airborne);}
  function clear(){continuous=null;grand=false;queue.length=0;step=0;}
- return {update,single,show,finale,startContinuous,startFinale,stopContinuous,clear};
+ return {update,single,show,finale,startContinuous,startFinale,stopContinuous,finish,clear,get pending(){return queue.length;}};
 }

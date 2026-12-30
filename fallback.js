@@ -1,5 +1,5 @@
-import {createTowerEffects} from './tower-effects.js?v=6';
-import {initShow} from './show-control.js?v=9';
+import {createTowerEffects} from './tower-effects.js?v=10';
+import {initShow} from './show-control.js?v=10';
 import {fx} from './audio.js?v=9';
 // Software-rendered 3D city: the same real-time camera and world-space particle controls.
 const $=s=>document.querySelector(s), canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});$('#scene').append(canvas);
@@ -75,5 +75,5 @@ function draw(){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'
  ctx.globalCompositeOperation='lighter';for(let p of particles){let a=project(p.x,p.y,p.z);if(!a||a[0]<-30||a[0]>W+30||a[1]<-30||a[1]>H+30)continue;let f=Math.pow(p.life/p.max,.65),b=project(p.x-p.vx*p.trail,p.y-p.vy*p.trail,p.z-p.vz*p.trail);ctx.globalAlpha=f*.75;line(a,b,p.col,Math.max(.45,Math.min(2,p.size*a[3]*.7)));ctx.fillStyle=p.col;let s=clamp(p.size*a[3],.8,4);ctx.globalAlpha=f*.95;ctx.beginPath();ctx.arc(a[0],a[1],s*.65,0,TAU);ctx.fill();ctx.globalAlpha=f*.16;ctx.beginPath();ctx.arc(a[0],a[1],s*2.5,0,TAU);ctx.fill();}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
-initShow({onStart:()=>{running=true;setAuto(true);},onFinale:()=>{setAuto(true);towerEffects.startFinale(()=>({pal,power,kind:type}));$('#showStatus').textContent='最終章';},onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});
+initShow({onStart:()=>{running=true;setAuto(true);},onFinale:()=>{setAuto(true);towerEffects.startFinale(()=>({pal,power,kind:type}));$('#showStatus').textContent='最終章';},onFinish:()=>{running=false;setAuto(false);towerEffects.finish();$('#showStatus').textContent='收尾中';},isSettled:()=>towerEffects.pending===0&&particles.length===0&&rockets.length===0,onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});
 let last=performance.now(),first=true;function frame(now){let dt=Math.min(.06,Math.max(.01,(now-last)/1000));last=now;update(dt);draw();if(first){first=false;$('#loader').classList.add('hide');setTimeout(()=>$('#loader').remove(),700)}requestAnimationFrame(frame)}requestAnimationFrame(frame);

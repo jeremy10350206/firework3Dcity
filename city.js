@@ -1,5 +1,5 @@
-import {createTowerEffects} from './tower-effects.js?v=6';
-import {initShow} from './show-control.js?v=9';
+import {createTowerEffects} from './tower-effects.js?v=10';
+import {initShow} from './show-control.js?v=10';
 import {fx} from './audio.js?v=9';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -9,7 +9,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const $=s=>document.querySelector(s), scene=new THREE.Scene(), canvasEl=$('#scene');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=9');throw e;}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=10');throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x060813);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;canvasEl.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,1,18000);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=120;orbit.maxDistance=4800;orbit.maxPolarAngle=Math.PI*.49;orbit.target.set(0,205,0);
@@ -169,4 +169,4 @@ function updateCamera(dt){if(transition){transition.t+=dt*1.3;let t=Math.min(1,t
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);pMat.uniforms.pixelRatio.value=renderer.getPixelRatio();});
 let last=performance.now(),first=true;
 function frame(now){const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;updateCamera(dt);updateTraffic(dt);updateFireworks(dt);beacon.visible=Math.sin(now/340)>.0;composer.render();if(first){first=false;$('#loader').classList.add('hide');setTimeout(()=>$('#loader').remove(),700);}requestAnimationFrame(frame);}
-initShow({onStart:()=>{running=true;setAuto(true);},onFinale:()=>{setAuto(true);towerEffects.startFinale(()=>({pal:palette,power,kind:type}));$('#showStatus').textContent='最終章';},onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});requestAnimationFrame(frame);
+initShow({onStart:()=>{running=true;setAuto(true);},onFinale:()=>{setAuto(true);towerEffects.startFinale(()=>({pal:palette,power,kind:type}));$('#showStatus').textContent='最終章';},onFinish:()=>{running=false;setAuto(false);towerEffects.finish();$('#showStatus').textContent='收尾中';},isSettled:()=>towerEffects.pending===0&&particles.length===0&&rockets.length===0,onReset:()=>{running=false;setAuto(false);towerEffects.clear();particles.length=0;rockets.length=0;}});requestAnimationFrame(frame);
