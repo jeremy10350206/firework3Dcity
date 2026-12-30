@@ -1,3 +1,4 @@
+import {fx} from './audio.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -6,7 +7,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const $=s=>document.querySelector(s), scene=new THREE.Scene(), canvasEl=$('#scene');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js');throw e;}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});}catch(e){import('./fallback.js?v=3');throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x060813);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;canvasEl.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,1,18000);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=120;orbit.maxDistance=4800;orbit.maxPolarAngle=Math.PI*.49;orbit.target.set(0,205,0);
@@ -108,7 +109,7 @@ const lGeo=new THREE.BufferGeometry();lGeo.setAttribute('position',new THREE.Buf
 let particles=[],rockets=[],type='chrysanthemum',palette='gold',power=.75,auto=true,autoTimer=.5,showTimer=0;
 const colorObj=new THREE.Color();
 function spark(x,y,z,vx,vy,vz,color,life,size,drag=.975,grav=13,trail=.13,twinkle=false){if(particles.length>=maxP-1)return;const c=new THREE.Color(color);particles.push({x,y,z,vx,vy,vz,r:c.r*2.2,g:c.g*2.2,b:c.b*2.2,life,max:life,size,drag,grav,trail,twinkle,phase:range(0,6)});}
-function explode(x,y,z,kind=type,pal=palette,pow=power){let colors=palettes[pal]||palettes.gold;const base=66+pow*65;let n=Math.round(100+pow*145),life=kind==='willow'?4.2:2.7,speed=kind==='willow'?base*.8:base;let rot=range(0,TAU), tilt=range(-.7,.7);
+function explode(x,y,z,kind=type,pal=palette,pow=power){fx.burst(x,y,z,pow);let colors=palettes[pal]||palettes.gold;const base=66+pow*65;let n=Math.round(100+pow*145),life=kind==='willow'?4.2:2.7,speed=kind==='willow'?base*.8:base;let rot=range(0,TAU), tilt=range(-.7,.7);
  if(kind==='ring')n=Math.floor(n*.86);
  for(let i=0;i<n;i++){let phi=i*2.399963229728653,yy=1-2*(i+.5)/n,r=Math.sqrt(1-yy*yy),vx=Math.cos(phi)*r,vy=yy,vz=Math.sin(phi)*r;
  if(kind==='ring'){let a=i/n*TAU;let uu=Math.cos(a),vv=Math.sin(a);vx=uu*Math.cos(rot)-vv*Math.sin(rot)*Math.sin(tilt);vy=vv*Math.cos(tilt);vz=uu*Math.sin(rot)+vv*Math.cos(rot)*Math.sin(tilt);}
@@ -125,7 +126,7 @@ function towerShow(pow=power,pal=palette){
  for(let wave=0;wave<3;wave++)for(let s=0;s<8;s++){
   const level=wave===1?7-s:s;
   setTimeout(()=>{
-   let y=124+level*39,r=30-level*.25;
+   let y=124+level*39,r=30-level*.25;fx.spray(0,y,0,pow);
    for(let side=0;side<4;side++){
     const a=side*Math.PI/2;
     // Jets fan out from the physical edge of each floor, with bright launch flashes.
@@ -141,7 +142,7 @@ function towerShow(pow=power,pal=palette){
  setTimeout(()=>explode(0,535,0,'chrysanthemum',pal,Math.min(1,pow+.15)),2500);
 }
 function finale(){for(let i=0;i<22;i++){setTimeout(()=>{launchRandom(pick(['chrysanthemum','ring','willow','glitter']),pick(Object.keys(palettes)),1);if(i===0||i===10)towerShow(1,'gold')},i*220)}toast('盛大終章 · 煙火齊放');}
-function updateFireworks(dt){for(let i=rockets.length-1;i>=0;i--){let r=rockets[i];if(r.delay>0){r.delay-=dt;continue;}r.t+=dt;let t=clamp(r.t/r.dur,0,1);let ease=1-(1-t)**1.55;r.y=8+r.targetY*ease;let x=r.x+r.driftX*t,z=r.z+r.driftZ*t;let col=pick(palettes[r.pal]);for(let k=0;k<3;k++)spark(x+range(-1,1),r.y,z+range(-1,1),range(-6,6),range(-50,-25),range(-6,6),col,range(.3,.7),range(2,4),.98,4,.075);
+function updateFireworks(dt){for(let i=rockets.length-1;i>=0;i--){let r=rockets[i];if(r.delay>0){r.delay-=dt;continue;}if(r.t===0)fx.launch(r.x,8,r.z,r.pow);r.t+=dt;let t=clamp(r.t/r.dur,0,1);let ease=1-(1-t)**1.55;r.y=8+r.targetY*ease;let x=r.x+r.driftX*t,z=r.z+r.driftZ*t;let col=pick(palettes[r.pal]);for(let k=0;k<3;k++)spark(x+range(-1,1),r.y,z+range(-1,1),range(-6,6),range(-50,-25),range(-6,6),col,range(.3,.7),range(2,4),.98,4,.075);
  if(t>=1){explode(x,r.y,z,r.kind,r.pal,r.pow);rockets.splice(i,1)}}
  let n=0,lines=0;for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;if(p.life<=0||p.y<0){particles[i]=particles[particles.length-1];particles.pop();continue;}
  let damp=p.drag**(dt*60);p.vx*=damp;p.vy*=damp;p.vz*=damp;p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;let f=Math.pow(p.life/p.max,.67);if(p.twinkle)f*=.38+.62*Math.pow(.5+.5*Math.sin(p.life*25+p.phase),2);let o=n*3;pPos[o]=p.x;pPos[o+1]=p.y;pPos[o+2]=p.z;pColor[o]=p.r;pColor[o+1]=p.g;pColor[o+2]=p.b;pAlpha[n]=f;pSize[n]=p.size*(.6+.4*f);n++;
@@ -176,7 +177,7 @@ window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener(
 document.querySelectorAll('[data-key]').forEach(el=>{const k=el.dataset.key;el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);keys.add(k)});for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,()=>keys.delete(k));});
 const localMove=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),north=new THREE.Vector3(),projected=new THREE.Vector3();
 function updateCamera(dt){if(transition){transition.t+=dt*1.3;let t=Math.min(1,transition.t);t=t*t*(3-2*t);camera.position.lerpVectors(transition.from,transition.to,t);orbit.target.lerpVectors(transition.targetFrom,transition.targetTo,t);orbit.update();if(transition.t>=1)transition=null;}else if(mode==='orbit')orbit.update();else{camera.getWorldDirection(forward);right.set(1,0,0).applyQuaternion(camera.quaternion);localMove.set(0,0,0);if(keys.has('KeyW')||keys.has('ArrowUp'))localMove.add(forward);if(keys.has('KeyS')||keys.has('ArrowDown'))localMove.sub(forward);if(keys.has('KeyD')||keys.has('ArrowRight'))localMove.add(right);if(keys.has('KeyA')||keys.has('ArrowLeft'))localMove.sub(right);if(keys.has('KeyE'))localMove.y+=1;if(keys.has('KeyQ'))localMove.y-=1;if(localMove.lengthSq()>0)camera.position.addScaledVector(localMove.normalize(),dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?440:150));camera.position.y=clamp(camera.position.y,8,2800);camera.position.x=clamp(camera.position.x,-3600,3600);camera.position.z=clamp(camera.position.z,-3600,3600);}
- camera.getWorldDirection(north);$('#needle').style.transform='rotate('+(-Math.atan2(north.x,-north.z)*180/Math.PI)+'deg)';$('#altitude').textContent='高度 '+Math.round(camera.position.y)+' m';
+ camera.getWorldDirection(north);right.set(1,0,0).applyQuaternion(camera.quaternion);fx.listener(camera.position.x,camera.position.y,camera.position.z,right.x,right.z);$('#needle').style.transform='rotate('+(-Math.atan2(north.x,-north.z)*180/Math.PI)+'deg)';$('#altitude').textContent='高度 '+Math.round(camera.position.y)+' m';
  // Screen-space landmark marker, only if the spire is visible.
  projected.set(0,540,0).project(camera);const visible=projected.z>0&&projected.z<1&&Math.abs(projected.x)<.89&&Math.abs(projected.y)<.72&&mode==='orbit';const mark=$('#landmark');mark.style.opacity=visible?'1':'0';mark.style.left=((projected.x+1)*50)+'%';mark.style.top=((1-projected.y)*50)+'%';
 }

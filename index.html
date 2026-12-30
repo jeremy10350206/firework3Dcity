@@ -1,56 +1,106 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
-<meta name="theme-color" content="#070a15"/>
-<title>TAIPEI 101｜煙火之城</title>
-<meta name="description" content="自由探索台北 101 的 3D 夜景，掌控天際線上的煙火。"/>
-<link rel="stylesheet" href="./style.css"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101217">
+<title>台北 101 煙火模擬器</title>
+<meta name="description" content="探索立體台北夜景，施放跨年煙火。">
+<link rel="stylesheet" href="./style.css?v=3">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 </head>
 <body>
 <main id="experience">
-<div id="scene"></div><div id="vignette"></div>
-<header class="top">
-  <div class="brand"><div><h1>台北 101</h1><div class="subtitle">跨年煙火模擬器</div></div></div>
-  <div class="top-right"><div class="status"><span class="dot"></span><span>WebGL 3D</span></div><button class="icon-btn" id="fullscreen" aria-label="全螢幕" title="全螢幕">⛶</button><button class="icon-btn" id="hideUI" aria-label="隱藏介面" title="隱藏介面">◉</button></div>
-</header>
-<div class="landmark" id="landmark"><span class="landmark-pin"></span><span>TAIPEI 101</span></div>
-<div class="bottom-left">
-  <div class="compass" aria-label="羅盤"><span>N</span><div class="compass-ring"><i id="needle"></i></div><span>S</span></div>
-  <div class="camera-panel glass">
-    <div class="panel-kicker">視角 <span id="altitude">高度 480 m</span></div>
-    <div class="segments"><button id="orbit" class="active">環繞</button><button id="fly">自由飛行</button></div>
-    <div class="preset"><button data-preset="overview">天際線</button><button data-preset="street">街景</button><button data-preset="aerial">高空</button><button id="reset" title="重置視角">↻</button></div>
-    <div id="help">拖曳旋轉 · 滾輪縮放 · 右鍵平移</div>
+  <div id="scene"></div>
+  <header class="hud-top">
+    <div class="location">
+      <h1>台北 101</h1>
+      <span class="location-caption">煙火模擬器</span>
+    </div>
+    <nav class="camera-dock" aria-label="攝影機">
+      <button id="orbit" class="active">環繞</button>
+      <button id="fly">飛行</button>
+      <span class="separator"></span>
+      <details id="viewMenu" class="menu view-menu">
+        <summary>視角 <span class="chevron"></span></summary>
+        <div class="menu-body view-options">
+          <button data-preset="overview">天際線</button>
+          <button data-preset="street">街景</button>
+          <button data-preset="aerial">高空</button>
+          <button id="reset">重置</button>
+        </div>
+      </details>
+    </nav>
+    <div class="utilities">
+      <button id="soundToggle" title="開啟煙火音效" aria-label="開啟煙火音效" aria-pressed="false" class="utility sound-off">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="sound-wave" d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14"/><path class="mute-mark" d="m16 9 5 6m0-6-5 6"/></svg>
+        <span id="soundLabel">音效</span>
+      </button>
+      <details class="menu audio-menu" id="audioMenu">
+        <summary aria-label="背景音樂設定" title="背景音樂"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V6l11-2v12M9 10l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></svg></summary>
+        <div class="menu-body music-options">
+          <label for="musicFile" class="file-label">選擇背景音樂</label>
+          <input type="file" id="musicFile" accept="audio/*">
+          <div id="musicName" class="muted">未載入音樂</div>
+          <button id="musicPlay" disabled>播放 / 暫停</button>
+          <label class="range-row" for="musicVolume">音樂音量 <span id="musicVolumeValue">40%</span></label>
+          <input type="range" id="musicVolume" min="0" max="100" value="40">
+          <label class="range-row" for="fxVolume">煙火音量 <span id="fxVolumeValue">70%</span></label>
+          <input type="range" id="fxVolume" min="0" max="100" value="70">
+          <p>音樂只在你的瀏覽器中播放，不上傳。</p>
+        </div>
+      </details>
+      <button id="fullscreen" class="utility" aria-label="全螢幕" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4H4v5m11-5h5v5m-16 6v5h5m6 0h5v-5"/></svg></button>
+      <button id="hideUI" class="utility" aria-label="隱藏介面" title="隱藏介面 (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+    </div>
+  </header>
+  <div class="navigation-readout">
+    <div class="compass"><span>N</span><div class="compass-ring"><i id="needle"></i></div></div>
+    <span id="altitude">高度 480 m</span>
   </div>
-</div>
-<section class="fire-panel glass">
-  <div class="panel-title"><h2>煙火</h2><div class="live"><span class="dot"></span><span id="showStatus">自動演出</span></div></div>
-  <div class="auto-row"><span>自動煙火秀</span><button id="autoplay" class="toggle on" role="switch" aria-checked="true" aria-label="自動煙火秀"><i></i></button></div>
-  <div class="control-label">煙火款式</div><div class="types" id="types">
-    <button class="selected" data-type="chrysanthemum"><span class="type-icon">✺</span>菊花</button>
-    <button data-type="willow"><span class="type-icon">✳</span>垂柳</button>
-    <button data-type="ring"><span class="type-icon">◌</span>光環</button>
-    <button data-type="glitter"><span class="type-icon">✦</span>星雨</button></div>
-  <div class="control-label">煙火色彩</div><div id="colors" class="colors">
-    <button class="color selected" data-palette="gold" style="--color:#ffca78" aria-label="金色" title="金色"></button>
-    <button class="color" data-palette="pink" style="--color:#ff6eb6" aria-label="粉色" title="粉色"></button>
-    <button class="color" data-palette="blue" style="--color:#76b6ff" aria-label="藍色" title="藍色"></button>
-    <button class="color" data-palette="green" style="--color:#6bf0af" aria-label="綠色" title="綠色"></button>
-    <button class="color" data-palette="white" style="--color:#f0f4ff" aria-label="銀白" title="銀白"></button>
-    <button class="color rainbow" data-palette="mixed" aria-label="彩色" title="彩色"></button>
+  <div class="landmark" id="landmark" aria-hidden="true"></div>
+  <div class="hint" id="help">拖曳旋轉 · 滾輪縮放 · 右鍵平移</div>
+  <div class="status"><span></span><span>WebGL 3D</span></div>
+  <div class="toolbar" aria-label="煙火控制">
+    <div class="auto-control">
+      <span class="auto-label">自動</span><button id="autoplay" class="toggle on" role="switch" aria-checked="true" aria-label="自動煙火秀"><i></i></button>
+      <div class="show-state" aria-hidden="true"><span class="dot"></span><span id="showStatus">自動演出</span></div>
+    </div>
+    <div class="toolbar-divider"></div>
+    <div class="launch-controls">
+      <button id="launch" class="launch-button">發射 <kbd>␣</kbd></button>
+      <button id="towerFire">101 側噴</button>
+      <button id="finale">終章</button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <details class="menu settings-menu" id="settingsMenu">
+      <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#22262b"/><circle cx="15" cy="12" r="2" fill="#22262b"/><circle cx="8" cy="17" r="2" fill="#22262b"/></svg><span>設定</span></summary>
+      <div class="menu-body fire-options">
+        <div class="field-label">煙火形狀</div>
+        <div class="types" id="types">
+          <button class="selected" data-type="chrysanthemum">菊花</button>
+          <button data-type="willow">垂柳</button>
+          <button data-type="ring">光環</button>
+          <button data-type="glitter">星雨</button>
+        </div>
+        <div class="field-label">色彩</div>
+        <div id="colors" class="colors">
+          <button class="color selected" data-palette="gold" style="--color:#ffca78" aria-label="金色" title="金色"></button>
+          <button class="color" data-palette="pink" style="--color:#ff6eb6" aria-label="粉色" title="粉色"></button>
+          <button class="color" data-palette="blue" style="--color:#76b6ff" aria-label="藍色" title="藍色"></button>
+          <button class="color" data-palette="green" style="--color:#6bf0af" aria-label="綠色" title="綠色"></button>
+          <button class="color" data-palette="white" style="--color:#f0f4ff" aria-label="銀白" title="銀白"></button>
+          <button class="color rainbow" data-palette="mixed" aria-label="彩色" title="彩色"></button>
+        </div>
+        <label class="range-row" for="power">規模 <span id="powerValue">75%</span></label><input id="power" type="range" min="25" max="100" value="75">
+      </div>
+    </details>
   </div>
-  <div class="slider-label"><label for="power">煙火規模</label><strong id="powerValue">75%</strong></div><input id="power" type="range" min="25" max="100" value="75"/>
-  <button id="launch" class="primary"><span>✦</span> 發射煙火 <kbd>SPACE</kbd></button>
-  <div class="actions"><button id="towerFire">101 側噴秀</button><button id="finale">盛大終章</button></div>
-  
-</section>
-<div class="scene-footer">按 F 隱藏介面 <span>·</span> <span class="desktop-only">城市示意模型</span></div>
-<div id="mobileFlight" class="mobile-flight"><button data-key="KeyW">↑</button><div><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-key="KeyE">升</button><button data-key="KeyQ">降</button></div></div>
-<div id="toast" role="status"></div><div id="loader"><div class="loader-orb"></div><h2>載入 3D 場景</h2><p>準備城市模型與煙火粒子</p></div>
-<button id="restoreUI" class="icon-btn" title="顯示介面" aria-label="顯示介面" hidden>◉</button>
+  <div id="mobileFlight" class="mobile-flight"><button data-key="KeyW">↑</button><div><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-key="KeyE">升</button><button data-key="KeyQ">降</button></div></div>
+  <div id="toast" role="status"></div><div id="loader"><div class="loader-spinner"></div><span>載入城市…</span></div>
+  <button id="restoreUI" class="utility" title="顯示介面" aria-label="顯示介面" hidden>顯示介面</button>
+  <div class="credit">城市示意模型</div>
 </main>
-<script type="module" src="./city.js"></script>
-</body></html>
+<script type="module" src="./city.js?v=3"></script>
+</body>
+</html>
